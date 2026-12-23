@@ -31,21 +31,22 @@ a{color:#93c5fd}
 #message{white-space:pre-wrap;overflow-wrap:anywhere;color:#cbd5e1}
 label{display:block;margin-top:10px}
 @media(max-width:480px){main{padding:12px}section{padding:15px}}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}header button{width:auto} [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <header>
-<h1>AI CONTROL CENTER</h1>
-<small>Centre de commandement — V1.6</small>
+<div><h1>AI CONTROL CENTER</h1>
+<small>Centre de commandement — V1.7</small></div><button id="settings" class="secondary">Réglages</button>
 </header>
 <main>
-<section>
-<h2>Connexion sécurisée</h2>
+<section id="settingsPanel" hidden>
+<h2>Réglages — connexion GitHub</h2><p id="settingsStatus" role="status"></p>
 <label for="token">Jeton GitHub</label>
 <input id="token" type="password" autocomplete="off" placeholder="Jeton d'accès GitHub">
 <button id="connect">Connecter</button>
 <button id="disconnect" class="secondary">Déconnecter</button>
-<small><label><input id="remember" type="checkbox" checked style="width:auto"> Mémoriser sur cet appareil privé</label><small>Jeton enregistré localement si activé. Déconnecter efface le jeton. Ne pas utiliser sur un appareil partagé.</small></small>
+<small>Jeton conservé localement sur cet appareil, sans chiffrement. Déconnecter efface le jeton.</small><button id="closeSettings" class="secondary">Retour à l’accueil</button>
 </section>
 <section>
 <h2>Tableau de bord</h2>
@@ -95,6 +96,7 @@ let session=0;
 
 function message(text){
   el("message").textContent=text;
+  el("settingsStatus").textContent=text;
 }
 
 function controls(value){
@@ -192,12 +194,13 @@ async function connect(saved=""){
     await api("/actions/workflows/"+workflow);
     controls(true);
     await refresh();
-    if(el("remember").checked){try{localStorage.setItem(storageKey,token);}catch(e){message("Stockage local indisponible.");}}else{forget();}
+    try{localStorage.setItem(storageKey,token);if(localStorage.getItem(storageKey)!==token)throw new Error();}catch(e){message("Connexion active, mais stockage local indisponible : le jeton ne sera pas mémorisé.");return;}
     clearInterval(timer);
     timer=setInterval(()=>{
       refresh().catch(e=>message(e.message));
     },30000);
-    message("Connexion GitHub réussie.");
+    message("Connexion GitHub réussie. Jeton mémorisé.");
+    el("settingsPanel").hidden=true;
   }catch(e){
     token="";
     controls(false);
@@ -207,6 +210,8 @@ async function connect(saved=""){
   }
 };
 
+el("settings").onclick=()=>{el("settingsPanel").hidden=!el("settingsPanel").hidden;};
+el("closeSettings").onclick=()=>{el("settingsPanel").hidden=true;};
 el("connect").onclick=()=>connect();
 el("disconnect").onclick=()=>{
   forget();
@@ -248,7 +253,7 @@ el("preset").onchange=()=>{if(el("preset").value)el("mission").value=el("preset"
 el("refresh").onclick=()=>{
   refresh().catch(e=>message(e.message));
 };
-try{const saved=localStorage.getItem(storageKey);if(saved)connect(saved);}catch(e){}
+try{const saved=localStorage.getItem(storageKey);if(saved)connect(saved);else message("Première connexion : ouvre Réglages.");}catch(e){message("Stockage local indisponible. Ouvre Réglages.");}
 </script>
 </body>
 </html>
