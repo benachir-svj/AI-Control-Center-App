@@ -2,43 +2,20 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#0b1120">
+<meta name="theme-color" content="#10141c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
 <title>AI Control Center</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#0b1120;color:#e2e8f0;font:15px system-ui,sans-serif}
-header{padding:24px;border-bottom:1px solid #263449}
-h1{font-size:23px;margin:0}
-small{color:#94a3b8}
-main{max-width:1000px;margin:auto;padding:20px}
-section{background:#131e30;border:1px solid #263449;border-radius:14px;padding:20px;margin-bottom:18px}
-h2{font-size:17px;margin:0 0 16px}
-input,select,textarea,button{width:100%;padding:13px;border-radius:8px;font:inherit;margin:6px 0}
-input,select,textarea{background:#0b1120;color:white;border:1px solid #475569}
-button{background:#2563eb;color:white;border:0;cursor:pointer;font-weight:600}
-button:disabled{opacity:.45;cursor:not-allowed}
-.secondary{background:#334155}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.metric{padding:15px;background:#0b1120;border-radius:10px}
-.metric strong{display:block;font-size:20px;margin-top:8px}
-.run{padding:14px 0;border-bottom:1px solid #334155}
-a{color:#93c5fd}
-#message{white-space:pre-wrap;overflow-wrap:anywhere;color:#cbd5e1}
-label{display:block;margin-top:10px}
-@media(max-width:480px){main{padding:12px}section{padding:15px}}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px}header button{width:auto} [hidden]{display:none!important}
+*{box-sizing:border-box} :root{color-scheme:dark;--bg:#10141c;--panel:#191f2a;--line:#303846;--muted:#a5afbf;--accent:#e8b879}body{margin:0;background:var(--bg);color:#f1f3f7;font:15px -apple-system,BlinkMacSystemFont,system-ui,sans-serif}header{position:sticky;top:0;z-index:2;background:var(--bg);padding:calc(14px + env(safe-area-inset-top)) 20px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:13px}header img{width:40px;height:40px;border-radius:11px}h1{font-size:18px;letter-spacing:.02em;margin:0}small{color:var(--muted);line-height:1.5}header .brand{flex:1}main{max-width:920px;margin:auto;padding:22px 16px calc(24px + env(safe-area-inset-bottom))}section{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px}h2{font-size:17px;margin:0 0 16px;letter-spacing:.01em}input,select,textarea,button{width:100%;padding:13px;border-radius:11px;font:inherit;margin:6px 0}input,select,textarea{background:var(--bg);color:#fff;border:1px solid var(--line);font-size:16px}button{background:var(--accent);color:#21180d;border:0;cursor:pointer;font-weight:650}button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#293240;color:#f1f3f7}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric{padding:14px;background:var(--bg);border:1px solid #282f3b;border-radius:12px;color:var(--muted);font-size:13px}.metric strong{display:block;font-size:18px;margin-top:8px;color:#f1f3f7;overflow-wrap:anywhere}.run{padding:14px 0;border-bottom:1px solid var(--line)}a{color:var(--accent)}#message{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted)}label{display:block;margin-top:10px;color:var(--muted)}[hidden]{display:none!important}.menuButton{width:44px;height:44px;background:transparent;color:#fff;border:1px solid var(--line);padding:10px;display:grid;place-items:center}.menuButton svg{width:23px;height:23px}#shade{position:fixed;inset:0;background:#0009;z-index:4}#drawer{position:fixed;top:0;bottom:0;left:0;width:min(84vw,320px);background:var(--panel);z-index:5;padding:calc(20px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;box-shadow:12px 0 40px #0005}.drawerTitle{display:flex;align-items:center;gap:12px;margin-bottom:24px}.drawerTitle img{width:46px;border-radius:12px}.drawerTitle button{margin-left:auto;width:36px;padding:8px;background:transparent;color:white;font-size:22px}.navitem{text-align:left;background:transparent;color:#f1f3f7;border-bottom:1px solid var(--line);border-radius:0;padding:16px 8px}.navitem:hover,.navitem:focus-visible{background:#293240}.drawerFooter{margin-top:auto;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:13px;line-height:1.7}.eyebrow{color:var(--accent);font-size:11px;letter-spacing:.15em;text-transform:uppercase;margin-bottom:7px}section{scroll-margin-top:110px}@media(max-width:480px){section{padding:16px}main{padding:16px 12px}h1{font-size:16px}}
 </style>
 </head>
 <body>
-<header>
-<div><h1>AI CONTROL CENTER</h1>
-<small>Centre de commandement — V1.7</small></div><button id="settings" class="secondary">Réglages</button>
-</header>
+<header><button id="menuToggle" class="menuButton" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><img src="icon.png" alt=""><div class="brand"><h1>AI CONTROL CENTER</h1><small>Centre de commandement · V1.8</small></div></header>
+<div id="shade" hidden></div><nav id="drawer" aria-label="Menu principal" hidden><div class="drawerTitle"><img src="icon.png" alt=""><div><strong>AI Control Center</strong><br><small>Workspace personnel</small></div><button id="menuClose" aria-label="Fermer le menu">×</button></div><button class="navitem" data-section="dashboard">Tableau de bord</button><button class="navitem" data-section="command">Nouvelle mission</button><button class="navitem" data-section="agents">Agents IA</button><button class="navitem" data-section="history">Missions et livrables</button><button id="settings" class="navitem">Réglages</button><div class="drawerFooter"><button id="about" class="navitem">Informations</button><div>Développé par <strong>Benachir Hdadi</strong><br>Version 1.8</div></div></nav>
 <main>
 <section id="settingsPanel" hidden>
 <h2>Réglages — connexion GitHub</h2><p id="settingsStatus" role="status"></p>
@@ -48,7 +25,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px}he
 <button id="disconnect" class="secondary">Déconnecter</button>
 <small>Jeton conservé localement sur cet appareil, sans chiffrement. Déconnecter efface le jeton.</small><button id="closeSettings" class="secondary">Retour à l’accueil</button>
 </section>
-<section>
+<section id="dashboard">
 <h2>Tableau de bord</h2>
 <div class="grid">
 <div class="metric">Connexion<strong id="connection">Hors ligne</strong></div>
@@ -57,7 +34,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px}he
 <div class="metric">Budget cible<strong>0 $</strong></div>
 </div>
 </section>
-<section>
+<section id="command">
 <h2>Centre de commandement</h2>
 <label for="mission">Directive libre</label>
 <textarea id="mission" rows="5" maxlength="10000" placeholder="Décris la mission à confier aux agents…"></textarea>
@@ -65,7 +42,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px}he
 <button id="launch" disabled>Lancer la mission</button>
 <p id="message" role="status"></p>
 </section>
-<section>
+<section id="agents">
 <h2>Orchestre</h2>
 <div class="grid">
 <div class="metric">Collecteur<strong>OSM</strong><small>Recherche de données</small></div>
@@ -74,12 +51,12 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px}he
 <div class="metric">Validation<strong>Ben</strong><small>Validation humaine</small></div>
 </div>
 </section>
-<section>
+<section id="history">
 <h2>Missions et livrables</h2>
 <button id="refresh" class="secondary" disabled>Actualiser les résultats</button>
 <div id="runs">Connecte GitHub pour afficher les missions.</div>
 </section>
-</main>
+<section id="aboutPanel" hidden><h2>Informations</h2><p>AI Control Center — V1.8</p><p>Développé par <strong>Benachir Hdadi</strong></p><small>Interface de pilotage des missions IA. Moteur privé GitHub · Gemini + OpenRouter.</small><button id="closeAbout" class="secondary">Retour à l’accueil</button></section></main>
 <script>
 "use strict";
 
@@ -210,7 +187,10 @@ async function connect(saved=""){
   }
 };
 
-el("settings").onclick=()=>{el("settingsPanel").hidden=!el("settingsPanel").hidden;};
+function menu(open){el("drawer").hidden=!open;el("shade").hidden=!open;el("menuToggle").setAttribute("aria-expanded",String(open));if(open)el("menuClose").focus();else el("menuToggle").focus();}
+el("menuToggle").onclick=()=>menu(true);el("menuClose").onclick=el("shade").onclick=()=>menu(false);document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!el("drawer").hidden)menu(false);});
+function go(id){menu(false);el("settingsPanel").hidden=id!=="settingsPanel";el("aboutPanel").hidden=id!=="aboutPanel";el(id).scrollIntoView({behavior:"smooth",block:"start"});}
+document.querySelectorAll("[data-section]").forEach(b=>b.onclick=()=>go(b.dataset.section));el("settings").onclick=()=>go("settingsPanel");el("about").onclick=()=>go("aboutPanel");el("closeAbout").onclick=()=>go("dashboard");
 el("closeSettings").onclick=()=>{el("settingsPanel").hidden=true;};
 el("connect").onclick=()=>connect();
 el("disconnect").onclick=()=>{
