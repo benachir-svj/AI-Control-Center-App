@@ -14,7 +14,7 @@
 </style>
 </head>
 <body>
-<header><button id="menuToggle" class="menuButton" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><img src="icon.png" alt=""><div class="brand"><h1>AI CONTROL CENTER</h1><small>Centre de commandement · V1.8</small></div></header>
+<header><button id="menuToggle" class="menuButton" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><img src="icon.png" alt=""><div class="brand"><h1>AI CONTROL CENTER</h1><small>Centre de commandement · V2.3.3 TEST</small></div></header>
 <div id="shade" hidden></div><nav id="drawer" aria-label="Menu principal" hidden><div class="drawerTitle"><img src="icon.png" alt=""><div><strong>AI Control Center</strong><br><small>Workspace personnel</small></div><button id="menuClose" aria-label="Fermer le menu">×</button></div><button class="navitem" data-section="dashboard">Tableau de bord</button><button class="navitem" data-section="command">Nouvelle mission</button><button class="navitem" data-section="agents">Agents IA</button><button class="navitem" data-section="history">Missions et livrables</button><button id="settings" class="navitem">Réglages</button><div class="drawerFooter"><button id="about" class="navitem">Informations</button><div>Développé par <strong>Benachir Hdadi</strong><br>Version 1.8</div></div></nav>
 <main>
 <section id="settingsPanel" hidden>
@@ -29,7 +29,7 @@
 <h2>Tableau de bord</h2>
 <div class="grid">
 <div class="metric">Connexion<strong id="connection">Hors ligne</strong></div>
-<div class="metric">Moteur<strong>V1.4.1</strong></div>
+<div class="metric">Moteur<strong>Selon branche</strong></div>
 <div class="metric">Dernière mission<strong id="last">—</strong></div>
 <div class="metric">Budget cible<strong>0 $</strong></div>
 </div>
@@ -39,10 +39,17 @@
 <label for="mission">Directive libre</label>
 <textarea id="mission" rows="5" maxlength="10000" placeholder="Décris la mission à confier aux agents…"></textarea>
 <select id="preset"><option value="">Raccourcis de mission</option><option>RECHERCHE_OSM LOGISTIQUE</option><option>RECHERCHE_OSM INDUSTRIE</option><option>RECHERCHE_OSM BTP</option><option>RECHERCHE_OSM DISTRIBUTION</option><option>RECHERCHE_OSM FROID</option></select>
+<details id="kerix"><summary>Recherche assistée Kerix</summary>
+<label for="kxSector">Secteur</label><input id="kxSector" value="BTP">
+<label for="kxCity">Ville</label><input id="kxCity" value="Casablanca">
+<p><a id="kxLink" target="_blank" rel="noopener noreferrer" href="#">Chercher sur Kerix (consultation manuelle)</a></p>
+<label for="kxNames">Entreprises choisies, une par ligne : Raison sociale | site officiel (facultatif)</label>
+<textarea id="kxNames" rows="6"></textarea>
+<button id="kxPrepare" class="secondary" type="button">Préparer la mission</button></details>
 <button id="launch" disabled>Lancer la mission</button>
 <p id="message" role="status"></p>
 </section>
-<section id="agents">
+<section id="htmlImport"><h2>Import HTML local</h2><small>Fiches entreprises enregistrées et autorisées à la réutilisation. Aucun transfert réseau. Qualification indicative, à confirmer.</small><label for="htmlFiles">Fichiers HTML (sélection multiple)</label><input id="htmlFiles" type="file" accept=".html,.htm" multiple><button id="htmlRead" type="button">Analyser les fiches</button><p id="htmlStatus" role="status"></p><div id="htmlPreview"></div><label><input id="htmlRights" type="checkbox" style="width:auto"> Je confirme disposer des droits de réutilisation des données sélectionnées.</label><button id="htmlCsv" disabled type="button">Exporter vers Field Prospecting (CSV)</button><button id="htmlExport" disabled type="button">Exporter ZIP pour validation RC10</button></section><section id="agents">
 <h2>Orchestre</h2>
 <div class="grid">
 <div class="metric">Collecteur<strong>OSM</strong><small>Recherche de données</small></div>
@@ -56,7 +63,7 @@
 <button id="refresh" class="secondary" disabled>Actualiser les résultats</button>
 <div id="runs">Connecte GitHub pour afficher les missions.</div>
 </section>
-<section id="aboutPanel" hidden><h2>Informations</h2><p>AI Control Center — V1.8</p><p>Développé par <strong>Benachir Hdadi</strong></p><small>Interface de pilotage des missions IA. Moteur privé GitHub · Gemini + OpenRouter.</small><button id="closeAbout" class="secondary">Retour à l’accueil</button></section></main>
+<section id="aboutPanel" hidden><h2>Informations</h2><p>AI Control Center — V2.3.3 TEST</p><p>Développé par <strong>Benachir Hdadi</strong></p><small>Interface de pilotage des missions IA. Moteur privé GitHub · Gemini + OpenRouter.</small><button id="closeAbout" class="secondary">Retour à l’accueil</button></section></main>
 <script>
 "use strict";
 
@@ -229,11 +236,55 @@ el("launch").onclick=async()=>{
   }
 };
 
+function kxLink(){el("kxLink").href="https://www.google.com/search?q="+encodeURIComponent("site:kerix.net/fr/annuaire-entreprise "+el("kxSector").value+" "+el("kxCity").value);}
+el("kxSector").oninput=el("kxCity").oninput=kxLink;kxLink();
+el("kxPrepare").onclick=()=>{
+  const sector=el("kxSector").value.trim(),city=el("kxCity").value.trim();
+  const names=el("kxNames").value.split("\n").map(x=>x.trim()).filter(Boolean);
+  if(!sector||!city||/[|;]/.test(sector+city)){message("Secteur et ville obligatoires, sans | ni ;");return;}
+  const text=["KERIX "+sector+" | "+city,...names].join("\n");
+  if(new TextEncoder().encode(text).length>4000){message("Liste trop longue : réduis le nombre d’entreprises.");return;}
+  el("mission").value=text;
+  message("Mission prête. Vérifie puis touche « Lancer la mission ».");
+};
 el("preset").onchange=()=>{if(el("preset").value)el("mission").value=el("preset").value;};
 el("refresh").onclick=()=>{
   refresh().catch(e=>message(e.message));
 };
 try{const saved=localStorage.getItem(storageKey);if(saved)connect(saved);else message("Première connexion : ouvre Réglages.");}catch(e){message("Stockage local indisponible. Ouvre Réglages.");}
+
+(()=>{
+const $=id=>document.getElementById(id), clean=x=>String(x??'').replace(/\s+/g,' ').trim(), norm=x=>clean(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+let rows=[]; const enc=new TextEncoder();
+function parse(text,file){
+ const t=document.createElement('template');t.innerHTML=text;const d=t.content;
+ const h=d.querySelector('h1[itemprop="name"]');if(!h)throw Error('Fiche individuelle non reconnue');
+ const name=clean(h.textContent), address=clean(h.parentElement.querySelector('p.card-text')?.textContent), m=address.match(/^(.*?)\s+(\d{5})\s+(.+?)\s*-\s*Maroc$/i);
+ const phones=[...new Set([...d.querySelectorAll('.label-tel')].map(e=>clean(e.textContent)).filter(x=>/^\+?[\d\s().-]{8,25}$/.test(x)))];
+ const field=label=>{const e=[...d.querySelectorAll('strong')].find(e=>norm(e.textContent)===norm(label));return e?clean(e.parentElement.textContent).replace(/^.*?:\s*/,''):''};
+ const act=[...d.querySelectorAll('h5')].find(e=>norm(e.textContent)==='activites');const activity=clean(act?.parentElement.querySelector('p')?.textContent);
+ const section=label=>[...d.querySelectorAll('h5')].find(e=>norm(e.textContent)===norm(label))?.parentElement;
+ const services=[...section('PRODUITS / SERVICES')?.querySelectorAll('a.clicked')||[]].map(e=>clean(e.textContent)).join(' ; ');
+ const dirigeants=['DIRIGEANTS','ADMINISTRATEURS'].flatMap(label=>[...section(label)?.querySelectorAll('p.par-list')||[]].map(e=>{const t=clean(e.textContent),m=t.match(/^(.*?)\s*\((.*?)\)$/);return {nom:m?m[1]:t,fonction:m?clean(m[2]):''}}));
+ const a=norm(activity), b=norm(services);let potential='À qualifier',priorite='C',secteur='Autre',segments=[],motif='Usage camion non établi';
+ if(/plateforme|coursiers/.test(a)){secteur='Messagerie / livraison';motif='Flotte de camions propre non établie';}
+ else if(/holding/.test(a)){secteur='Distribution / logistique';if(/distribution|logistique/.test(b)){priorite='B';segments=['N','F'];motif='Filiales opérationnelles à identifier ; achat centralisé à confirmer';}}
+ else if(/transit|commissionnaire|douane/.test(a+' '+b)){secteur='Transport / logistique';motif='Transit ou commissionnaire : activité routière propre à confirmer avant prospection';}
+ else if(/manutention lourde|construction|travaux publics/.test(a)){secteur='BTP';priorite='B';segments=['F'];motif='Usage lourd plausible ; parc à confirmer';}
+ else if(/transport|distribution|stockage|expedition|messagerie|logistique/.test(a+' '+b)){secteur='Transport / logistique';priorite='B';segments=/expedition|messagerie/.test(a)?['N']:['N','F'];motif='Usage plausible ; flotte propre à confirmer';}
+ if(segments.length)potential=segments.join('/')+' — hypothèse';
+ const normalizedPhones=phones.map(x=>x.replace(/\D/g,'')).filter(x=>/^212[5-8]\d{8}$/.test(x)).map(x=>'0'+x.slice(3));
+ return {nom:name,adresse:m?m[1]:address,ville:m?m[3]:'',telephone:normalizedPhones[0]||'',telephones:normalizedPhones,dirigeants,effectif:field('Effectif:'),chiffre_affaires:field("Chiffre D'affaires:"),services,ice:field('Ice:'),activite:activity,email:'',site:'',potentiel:potential,priorite,secteur,segments,motif,source:file,verification:'Non vérifié indépendamment',selected:true};
+}
+function render(){const root=$('htmlPreview');root.replaceChildren();rows.forEach(r=>{const div=document.createElement('div');div.className='metric';const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.style.width='auto';c.checked=r.selected;c.onchange=()=>{r.selected=c.checked;enable()};l.append(c,document.createTextNode(' '+r.nom));const p=document.createElement('p');p.textContent=[r.ville,r.telephone||'Téléphone absent',r.priorite,r.secteur,r.potentiel,r.motif,r.effectif,r.chiffre_affaires,r.dirigeants.map(x=>x.nom+' ('+x.fonction+')').join(' ; '),r.duplicate?'Doublon possible':''].filter(Boolean).join(' · ');div.append(l,p);root.append(div)});enable()}
+function enable(){const disabled=!$('htmlRights').checked||!rows.some(r=>r.selected);$('htmlExport').disabled=disabled;$('htmlCsv').disabled=disabled}
+$('htmlRights').onchange=enable;
+$('htmlRead').onclick=async()=>{rows=[];$('htmlRights').checked=false;let errors=[];const files=[...$('htmlFiles').files];if(files.length>100){$('htmlStatus').textContent='Maximum 100 fichiers par lot.';render();return}for(const f of files){try{if(f.size>3000000)throw Error('Fichier trop volumineux');const r=parse(await f.text(),f.name);if(rows.some(x=>(r.ice&&x.ice===r.ice)||norm(x.nom)===norm(r.nom)||r.telephones.some(t=>x.telephones.includes(t)))){r.duplicate=true;r.selected=false}rows.push(r)}catch(e){errors.push(f.name+': '+e.message)}}$('htmlStatus').textContent=rows.length+' fiches lues. '+errors.join(' | ');render()};
+const csvCell=x=>'"'+String(x??'').replace(/^[\s]*[=+\-@]/,"'$&").replace(/"/g,'""')+'"';
+function zip(files){let chunks=[],central=[],offset=0;const u=(n)=>new Uint8Array(n);const put=(b,o,v,n)=>{let d=new DataView(b.buffer);n===2?d.setUint16(o,v,true):d.setUint32(o,v,true)};const crc=b=>{let c=~0;for(let x of b){c^=x;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0)}return (~c)>>>0};for(const [name,text] of Object.entries(files)){let n=enc.encode(name),b=enc.encode(text),c=crc(b),h=u(30),z=u(46);put(h,0,0x04034b50,4);put(h,4,20,2);put(h,14,c,4);put(h,18,b.length,4);put(h,22,b.length,4);put(h,26,n.length,2);put(z,0,0x02014b50,4);put(z,4,20,2);put(z,6,20,2);put(z,16,c,4);put(z,20,b.length,4);put(z,24,b.length,4);put(z,28,n.length,2);put(z,42,offset,4);chunks.push(h,n,b);central.push(z,n);offset+=h.length+n.length+b.length}let e=u(22),count=Object.keys(files).length;put(e,0,0x06054b50,4);put(e,8,count,2);put(e,10,count,2);put(e,12,central.reduce((a,b)=>a+b.length,0),4);put(e,16,offset,4);return new Blob([...chunks,...central,e],{type:'application/zip'})}
+function exportRows(asCsv){if(!$('htmlRights').checked)return;const selected=rows.filter(r=>r.selected);if(!selected.length)return;const headers=['nom','catégorie','statut','type','priorité','activité','secteur','adresse','ville','zone','gps','téléphone','email','site','ice','interlocuteur','fonction','téléphone interlocuteur','notes','osmid','segments','favori','solution actuelle','problème à résoudre','volume','budget','mode de paiement','décideur','date renouvellement'];const data=selected.map(r=>{let a=Array(29).fill('');a[0]=r.nom;a[1]="Prospect";a[2]="non_qualifie";a[4]=r.priorite;a[6]=r.secteur;a[20]=r.segments.join("|");a[5]=r.activite;a[7]=r.adresse;a[8]=r.ville;a[11]=r.telephone;a[14]=r.ice;a[12]=r.email;a[13]=r.site;a[15]=r.dirigeants[0]?.nom||'';a[16]=r.dirigeants[0]?.fonction||'';a[18]='Effectif : '+r.effectif+' | CA : '+r.chiffre_affaires+' | Autres téléphones : '+r.telephones.slice(1).join(', ')+' | Source locale : '+r.source+' | '+r.verification+' | '+r.potentiel+' | '+r.motif+' | Services : '+r.services;return a});const csv='\ufeff'+[headers,...data].map(r=>r.map(csvCell).join(';')).join('\r\n');const blob=asCsv?new Blob([csv],{type:'text/csv;charset=utf-8'}):zip({'prospects.csv':csv,'prospects.json':JSON.stringify(selected,null,2),'rapport.txt':'Droits de réutilisation non vérifiés par le logiciel. Coordonnées non vérifiées. Qualification indicative. CSV conforme aux colonnes de référence RC10 ; import réel à valider. Ne pas restaurer le JSON comme sauvegarde CRM.'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=asCsv?'prospects.csv':'prospects_html_validation.zip';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}
+$('htmlExport').onclick=()=>exportRows(false);$('htmlCsv').onclick=()=>exportRows(true);
+})();
 </script>
 </body>
 </html>
