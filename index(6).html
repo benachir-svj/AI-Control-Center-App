@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#10141c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<title>AI Control Center</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--bg:#10141c;--panel:#191f2a;--line:#303846;--muted:#a5afbf;--accent:#e8b879}body{margin:0;background:var(--bg);color:#f1f3f7;font:15px -apple-system,BlinkMacSystemFont,system-ui,sans-serif}header{position:sticky;top:0;z-index:2;background:var(--bg);padding:calc(14px + env(safe-area-inset-top)) 20px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:13px}header img{width:40px;height:40px;border-radius:11px}h1{font-size:18px;letter-spacing:.02em;margin:0}small{color:var(--muted);line-height:1.5}header .brand{flex:1}main{max-width:920px;margin:auto;padding:22px 16px calc(24px + env(safe-area-inset-bottom))}section{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px}h2{font-size:17px;margin:0 0 16px;letter-spacing:.01em}input,select,textarea,button{width:100%;padding:13px;border-radius:11px;font:inherit;margin:6px 0}input,select,textarea{background:var(--bg);color:#fff;border:1px solid var(--line);font-size:16px}button{background:var(--accent);color:#21180d;border:0;cursor:pointer;font-weight:650}button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#293240;color:#f1f3f7}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric{padding:14px;background:var(--bg);border:1px solid #282f3b;border-radius:12px;color:var(--muted);font-size:13px}.metric strong{display:block;font-size:18px;margin-top:8px;color:#f1f3f7;overflow-wrap:anywhere}.run{padding:14px 0;border-bottom:1px solid var(--line)}a{color:var(--accent)}#message{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted)}label{display:block;margin-top:10px;color:var(--muted)}[hidden]{display:none!important}.menuButton{width:44px;height:44px;background:transparent;color:#fff;border:1px solid var(--line);padding:10px;display:grid;place-items:center}.menuButton svg{width:23px;height:23px}#shade{position:fixed;inset:0;background:#0009;z-index:4}#drawer{position:fixed;top:0;bottom:0;left:0;width:min(84vw,320px);background:var(--panel);z-index:5;padding:calc(20px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;box-shadow:12px 0 40px #0005}.drawerTitle{display:flex;align-items:center;gap:12px;margin-bottom:24px}.drawerTitle img{width:46px;border-radius:12px}.drawerTitle button{margin-left:auto;width:36px;padding:8px;background:transparent;color:white;font-size:22px}.navitem{text-align:left;background:transparent;color:#f1f3f7;border-bottom:1px solid var(--line);border-radius:0;padding:16px 8px}.navitem:hover,.navitem:focus-visible{background:#293240}.drawerFooter{margin-top:auto;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:13px;line-height:1.7}.eyebrow{color:var(--accent);font-size:11px;letter-spacing:.15em;text-transform:uppercase;margin-bottom:7px}section{scroll-margin-top:110px}@media(max-width:480px){section{padding:16px}main{padding:16px 12px}h1{font-size:16px}}
+</style>
+</head>
+<body>
+<header><button id="menuToggle" class="menuButton" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><img src="icon.png" alt=""><div class="brand"><h1>AI CONTROL CENTER</h1><small>Centre de commandement · V2.3.3 TEST</small></div></header>
+<div id="shade" hidden></div><nav id="drawer" aria-label="Menu principal" hidden><div class="drawerTitle"><img src="icon.png" alt=""><div><strong>AI Control Center</strong><br><small>Workspace personnel</small></div><button id="menuClose" aria-label="Fermer le menu">×</button></div><button class="navitem" data-section="dashboard">Tableau de bord</button><button class="navitem" data-section="command">Nouvelle mission</button><button class="navitem" data-section="agents">Agents IA</button><button class="navitem" data-section="history">Missions et livrables</button><button id="settings" class="navitem">Réglages</button><div class="drawerFooter"><button id="about" class="navitem">Informations</button><div>Développé par <strong>Benachir Hdadi</strong><br>Version 1.8</div></div></nav>
+<main>
+<section id="settingsPanel" hidden>
+<h2>Réglages — connexion GitHub</h2><p id="settingsStatus" role="status"></p>
+<label for="token">Jeton GitHub</label>
+<input id="token" type="password" autocomplete="off" placeholder="Jeton d'accès GitHub">
+<button id="connect">Connecter</button>
+<button id="disconnect" class="secondary">Déconnecter</button>
+<small>Jeton conservé localement sur cet appareil, sans chiffrement. Déconnecter efface le jeton.</small><button id="closeSettings" class="secondary">Retour à l’accueil</button>
+</section>
+<section id="dashboard">
+<h2>Tableau de bord</h2>
+<div class="grid">
+<div class="metric">Connexion<strong id="connection">Hors ligne</strong></div>
+<div class="metric">Moteur<strong>Selon branche</strong></div>
+<div class="metric">Dernière mission<strong id="last">—</strong></div>
+<div class="metric">Budget cible<strong>0 $</strong></div>
+</div>
+</section>
+<section id="command">
+<h2>Centre de commandement</h2>
+<label for="mission">Directive libre</label>
+<textarea id="mission" rows="5" maxlength="10000" placeholder="Décris la mission à confier aux agents…"></textarea>
+<select id="preset"><option value="">Raccourcis de mission</option><option>RECHERCHE_OSM LOGISTIQUE</option><option>RECHERCHE_OSM INDUSTRIE</option><option>RECHERCHE_OSM BTP</option><option>RECHERCHE_OSM DISTRIBUTION</option><option>RECHERCHE_OSM FROID</option></select>
+<details id="kerix"><summary>Recherche assistée Kerix</summary>
+<label for="kxSector">Secteur</label><input id="kxSector" value="BTP">
+<label for="kxCity">Ville</label><input id="kxCity" value="Casablanca">
+<p><a id="kxLink" target="_blank" rel="noopener noreferrer" href="#">Chercher sur Kerix (consultation manuelle)</a></p>
+<label for="kxNames">Entreprises choisies, une par ligne : Raison sociale | site officiel (facultatif)</label>
+<textarea id="kxNames" rows="6"></textarea>
+<button id="kxPrepare" class="secondary" type="button">Préparer la mission</button></details>
+<button id="launch" disabled>Lancer la mission</button>
+<p id="message" role="status"></p>
+</section>
+<section id="htmlImport"><h2>Import HTML local</h2><small>Fiches entreprises enregistrées et autorisées à la réutilisation. Aucun transfert réseau. Qualification indicative, à confirmer.</small><label for="htmlFiles">Fichiers HTML (sélection multiple)</label><input id="htmlFiles" type="file" accept=".html,.htm" multiple><button id="htmlRead" type="button">Analyser les fiches</button><p id="htmlStatus" role="status"></p><div id="htmlPreview"></div><label><input id="htmlRights" type="checkbox" style="width:auto"> Je confirme disposer des droits de réutilisation des données sélectionnées.</label><button id="htmlCsv" disabled type="button">Exporter vers Field Prospecting (CSV)</button><button id="htmlExport" disabled type="button">Exporter ZIP pour validation RC10</button></section><section id="agents">
+<h2>Orchestre</h2>
+<div class="grid">
+<div class="metric">Collecteur<strong>OSM</strong><small>Recherche de données</small></div>
+<div class="metric">Analyste<strong>Python</strong><small>Qualification commerciale</small></div>
+<div class="metric">Agents IA<strong>Gemini + OpenRouter</strong><small>Contrôle IA</small></div>
+<div class="metric">Validation<strong>Ben</strong><small>Validation humaine</small></div>
+</div>
+</section>
+<section id="history">
+<h2>Missions et livrables</h2>
+<button id="refresh" class="secondary" disabled>Actualiser les résultats</button>
+<div id="runs">Connecte GitHub pour afficher les missions.</div>
+</section>
+<section id="aboutPanel" hidden><h2>Informations</h2><p>AI Control Center — V2.3.3 TEST</p><p>Développé par <strong>Benachir Hdadi</strong></p><small>Interface de pilotage des missions IA. Moteur privé GitHub · Gemini + OpenRouter.</small><button id="closeAbout" class="secondary">Retour à l’accueil</button></section></main>
+<script>
+"use strict";
+
+const repo="benachir-svj/AI-Control-Center";
+const base="https://api.github.com/repos/"+repo;
+const workflow="orchestrator.yml";
+const el=id=>document.getElementById(id);
+const storageKey="acc-v16-github-token";
+function forget(){try{localStorage.removeItem(storageKey);}catch(e){}}
+let token="";
+let connected=false;
+let timer=null;
+let session=0;
+
+function message(text){
+  el("message").textContent=text;
+  el("settingsStatus").textContent=text;
+}
+
+function controls(value){
+  connected=value;
+  el("launch").disabled=!value;
+  el("refresh").disabled=!value;
+  el("connection").textContent=value?"Connecté":"Hors ligne";
+}
+
+async function api(path,method="GET",body){
+  if(!token)throw new Error("Connexion requise");
+  const response=await fetch(base+path,{
+    method,
+    headers:{
+      "Authorization":"Bearer "+token,
+      "Accept":"application/vnd.github+json",
+      "X-GitHub-Api-Version":"2022-11-28",
+      "Content-Type":"application/json"
+    },
+    body:body===undefined?undefined:JSON.stringify(body),
+    cache:"no-store"
+  });
+  if(!response.ok){
+    if(response.status===401){forget();token="";session++;clearInterval(timer);controls(false);el("runs").textContent="Jeton expiré ou invalide.";}
+    throw new Error("GitHub : erreur "+response.status);
+  }
+  if(response.status===204)return null;
+  return response.json();
+}
+
+function link(label,url){
+  const a=document.createElement("a");
+  a.textContent=label;
+  a.href=url;
+  a.target="_blank";
+  a.rel="noopener noreferrer";
+  return a;
+}
+
+async function refresh(){
+  if(!connected)return;
+  const current=session;
+  const data=await api(
+    "/actions/workflows/"+workflow+"/runs?per_page=10"
+  );
+  if(current!==session||!connected)return;
+  const list=el("runs");
+  list.replaceChildren();
+  const runs=data.workflow_runs||[];
+
+  if(!runs.length){
+    list.textContent="Aucune mission trouvée.";
+    return;
+  }
+
+  el("last").textContent=runs[0].conclusion||runs[0].status;
+
+  for(const run of runs){
+    const div=document.createElement("div");
+    div.className="run";
+
+    const title=document.createElement("strong");
+    title.textContent="Mission #"+run.run_number;
+
+    const details=document.createElement("p");
+    details.textContent=
+      (run.conclusion||run.status)+" — "+
+      new Date(run.created_at).toLocaleString("fr-FR");
+
+    div.append(title,details,link(
+      "Ouvrir la mission et ses livrables",
+      "https://github.com/"+repo+"/actions/runs/"+run.id
+    ));
+
+    const artifacts=document.createElement("button");
+    artifacts.className="secondary";
+    artifacts.textContent="Afficher les livrables";
+    const results=document.createElement("div");
+    artifacts.onclick=async()=>{try{const data=await api("/actions/runs/"+run.id+"/artifacts");results.replaceChildren();for(const item of data.artifacts||[]){if(item.expired)continue;const p=document.createElement("p");p.append(link(item.name+" — ZIP", "https://github.com/"+repo+"/actions/runs/"+run.id+"/artifacts/"+item.id));results.append(p);}if(!results.childNodes.length)results.textContent="Aucun livrable disponible.";}catch(e){results.textContent=e.message;}};
+    div.append(artifacts,results);
+    list.append(div);
+  }
+}
+
+async function connect(saved=""){
+  session++;
+  token=saved||el("token").value.trim();
+  el("token").value="";
+  if(!token){
+    message("Saisis ton jeton GitHub.");
+    return;
+  }
+  el("connect").disabled=true;
+  try{
+    await api("/actions/workflows/"+workflow);
+    controls(true);
+    await refresh();
+    try{localStorage.setItem(storageKey,token);if(localStorage.getItem(storageKey)!==token)throw new Error();}catch(e){message("Connexion active, mais stockage local indisponible : le jeton ne sera pas mémorisé.");return;}
+    clearInterval(timer);
+    timer=setInterval(()=>{
+      refresh().catch(e=>message(e.message));
+    },30000);
+    message("Connexion GitHub réussie. Jeton mémorisé.");
+    el("settingsPanel").hidden=true;
+  }catch(e){
+    token="";
+    controls(false);
+    message(e.message);
+  }finally{
+    el("connect").disabled=false;
+  }
+};
+
+function menu(open){el("drawer").hidden=!open;el("shade").hidden=!open;el("menuToggle").setAttribute("aria-expanded",String(open));if(open)el("menuClose").focus();else el("menuToggle").focus();}
+el("menuToggle").onclick=()=>menu(true);el("menuClose").onclick=el("shade").onclick=()=>menu(false);document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!el("drawer").hidden)menu(false);});
+function go(id){menu(false);el("settingsPanel").hidden=id!=="settingsPanel";el("aboutPanel").hidden=id!=="aboutPanel";el(id).scrollIntoView({behavior:"smooth",block:"start"});}
+document.querySelectorAll("[data-section]").forEach(b=>b.onclick=()=>go(b.dataset.section));el("settings").onclick=()=>go("settingsPanel");el("about").onclick=()=>go("aboutPanel");el("closeAbout").onclick=()=>go("dashboard");
+el("closeSettings").onclick=()=>{el("settingsPanel").hidden=true;};
+el("connect").onclick=()=>connect();
+el("disconnect").onclick=()=>{
+  forget();
+  session++;
+  token="";
+  clearInterval(timer);
+  controls(false);
+  el("token").value="";
+  el("last").textContent="—";
+  el("runs").textContent="Session déconnectée.";
+  message("Déconnexion effectuée.");
+};
+
+el("launch").onclick=async()=>{
+  if(!connected)return;
+  const mission=el("mission").value.trim();
+  if(!mission){message("Saisis une directive.");return;}
+  if(!confirm("Lancer "+mission+" sur GitHub ?"))return;
+
+  el("launch").disabled=true;
+  try{
+    await api(
+      "/actions/workflows/"+workflow+"/dispatches",
+      "POST",
+      {ref:"main",inputs:{mission}}
+    );
+    message("Mission acceptée par GitHub. Actualisation dans quelques secondes.");
+    setTimeout(()=>{
+      refresh().catch(e=>message(e.message));
+    },5000);
+  }catch(e){
+    message(e.message);
+  }finally{
+    el("launch").disabled=!connected;
+  }
+};
+
+function kxLink(){el("kxLink").href="https://www.google.com/search?q="+encodeURIComponent("site:kerix.net/fr/annuaire-entreprise "+el("kxSector").value+" "+el("kxCity").value);}
+el("kxSector").oninput=el("kxCity").oninput=kxLink;kxLink();
+el("kxPrepare").onclick=()=>{
+  const sector=el("kxSector").value.trim(),city=el("kxCity").value.trim();
+  const names=el("kxNames").value.split("\n").map(x=>x.trim()).filter(Boolean);
+  if(!sector||!city||/[|;]/.test(sector+city)){message("Secteur et ville obligatoires, sans | ni ;");return;}
+  const text=["KERIX "+sector+" | "+city,...names].join("\n");
+  if(new TextEncoder().encode(text).length>4000){message("Liste trop longue : réduis le nombre d’entreprises.");return;}
+  el("mission").value=text;
+  message("Mission prête. Vérifie puis touche « Lancer la mission ».");
+};
+el("preset").onchange=()=>{if(el("preset").value)el("mission").value=el("preset").value;};
+el("refresh").onclick=()=>{
+  refresh().catch(e=>message(e.message));
+};
+try{const saved=localStorage.getItem(storageKey);if(saved)connect(saved);else message("Première connexion : ouvre Réglages.");}catch(e){message("Stockage local indisponible. Ouvre Réglages.");}
+
+(()=>{
+const $=id=>document.getElementById(id), clean=x=>String(x??'').replace(/\s+/g,' ').trim(), norm=x=>clean(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+let rows=[]; const enc=new TextEncoder();
+function parse(text,file){
+ const t=document.createElement('template');t.innerHTML=text;const d=t.content;
+ const h=d.querySelector('h1[itemprop="name"]');if(!h)throw Error('Fiche individuelle non reconnue');
+ const name=clean(h.textContent), address=clean(h.parentElement.querySelector('p.card-text')?.textContent), m=address.match(/^(.*?)\s+(\d{5})\s+(.+?)\s*-\s*Maroc$/i);
+ const phones=[...new Set([...d.querySelectorAll('.label-tel')].map(e=>clean(e.textContent)).filter(x=>/^\+?[\d\s().-]{8,25}$/.test(x)))];
+ const field=label=>{const e=[...d.querySelectorAll('strong')].find(e=>norm(e.textContent)===norm(label));return e?clean(e.parentElement.textContent).replace(/^.*?:\s*/,''):''};
+ const act=[...d.querySelectorAll('h5')].find(e=>norm(e.textContent)==='activites');const activity=clean(act?.parentElement.querySelector('p')?.textContent);
+ const section=label=>[...d.querySelectorAll('h5')].find(e=>norm(e.textContent)===norm(label))?.parentElement;
+ const services=[...section('PRODUITS / SERVICES')?.querySelectorAll('a.clicked')||[]].map(e=>clean(e.textContent)).join(' ; ');
+ const dirigeants=['DIRIGEANTS','ADMINISTRATEURS'].flatMap(label=>[...section(label)?.querySelectorAll('p.par-list')||[]].map(e=>{const t=clean(e.textContent),m=t.match(/^(.*?)\s*\((.*?)\)$/);return {nom:m?m[1]:t,fonction:m?clean(m[2]):''}}));
+ const a=norm(activity), b=norm(services);let potential='À qualifier',priorite='C',secteur='Autre',segments=[],motif='Usage camion non établi';
+ if(/plateforme|coursiers/.test(a)){secteur='Messagerie / livraison';motif='Flotte de camions propre non établie';}
+ else if(/holding/.test(a)){secteur='Distribution / logistique';if(/distribution|logistique/.test(b)){priorite='B';segments=['N','F'];motif='Filiales opérationnelles à identifier ; achat centralisé à confirmer';}}
+ else if(/transit|commissionnaire|douane/.test(a+' '+b)){secteur='Transport / logistique';motif='Transit ou commissionnaire : activité routière propre à confirmer avant prospection';}
+ else if(/manutention lourde|construction|travaux publics/.test(a)){secteur='BTP';priorite='B';segments=['F'];motif='Usage lourd plausible ; parc à confirmer';}
+ else if(/transport|distribution|stockage|expedition|messagerie|logistique/.test(a+' '+b)){secteur='Transport / logistique';priorite='B';segments=/expedition|messagerie/.test(a)?['N']:['N','F'];motif='Usage plausible ; flotte propre à confirmer';}
+ if(segments.length)potential=segments.join('/')+' — hypothèse';
+ const normalizedPhones=phones.map(x=>x.replace(/\D/g,'')).filter(x=>/^212[5-8]\d{8}$/.test(x)).map(x=>'0'+x.slice(3));
+ return {nom:name,adresse:m?m[1]:address,ville:m?m[3]:'',telephone:normalizedPhones[0]||'',telephones:normalizedPhones,dirigeants,effectif:field('Effectif:'),chiffre_affaires:field("Chiffre D'affaires:"),services,ice:field('Ice:'),activite:activity,email:'',site:'',potentiel:potential,priorite,secteur,segments,motif,source:file,verification:'Non vérifié indépendamment',selected:true};
+}
+function render(){const root=$('htmlPreview');root.replaceChildren();rows.forEach(r=>{const div=document.createElement('div');div.className='metric';const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.style.width='auto';c.checked=r.selected;c.onchange=()=>{r.selected=c.checked;enable()};l.append(c,document.createTextNode(' '+r.nom));const p=document.createElement('p');p.textContent=[r.ville,r.telephone||'Téléphone absent',r.priorite,r.secteur,r.potentiel,r.motif,r.effectif,r.chiffre_affaires,r.dirigeants.map(x=>x.nom+' ('+x.fonction+')').join(' ; '),r.duplicate?'Doublon possible':''].filter(Boolean).join(' · ');div.append(l,p);root.append(div)});enable()}
+function enable(){const disabled=!$('htmlRights').checked||!rows.some(r=>r.selected);$('htmlExport').disabled=disabled;$('htmlCsv').disabled=disabled}
+$('htmlRights').onchange=enable;
+$('htmlRead').onclick=async()=>{rows=[];$('htmlRights').checked=false;let errors=[];const files=[...$('htmlFiles').files];if(files.length>100){$('htmlStatus').textContent='Maximum 100 fichiers par lot.';render();return}for(const f of files){try{if(f.size>3000000)throw Error('Fichier trop volumineux');const r=parse(await f.text(),f.name);if(rows.some(x=>(r.ice&&x.ice===r.ice)||norm(x.nom)===norm(r.nom)||r.telephones.some(t=>x.telephones.includes(t)))){r.duplicate=true;r.selected=false}rows.push(r)}catch(e){errors.push(f.name+': '+e.message)}}$('htmlStatus').textContent=rows.length+' fiches lues. '+errors.join(' | ');render()};
+const csvCell=x=>'"'+String(x??'').replace(/^[\s]*[=+\-@]/,"'$&").replace(/"/g,'""')+'"';
+function zip(files){let chunks=[],central=[],offset=0;const u=(n)=>new Uint8Array(n);const put=(b,o,v,n)=>{let d=new DataView(b.buffer);n===2?d.setUint16(o,v,true):d.setUint32(o,v,true)};const crc=b=>{let c=~0;for(let x of b){c^=x;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0)}return (~c)>>>0};for(const [name,text] of Object.entries(files)){let n=enc.encode(name),b=enc.encode(text),c=crc(b),h=u(30),z=u(46);put(h,0,0x04034b50,4);put(h,4,20,2);put(h,14,c,4);put(h,18,b.length,4);put(h,22,b.length,4);put(h,26,n.length,2);put(z,0,0x02014b50,4);put(z,4,20,2);put(z,6,20,2);put(z,16,c,4);put(z,20,b.length,4);put(z,24,b.length,4);put(z,28,n.length,2);put(z,42,offset,4);chunks.push(h,n,b);central.push(z,n);offset+=h.length+n.length+b.length}let e=u(22),count=Object.keys(files).length;put(e,0,0x06054b50,4);put(e,8,count,2);put(e,10,count,2);put(e,12,central.reduce((a,b)=>a+b.length,0),4);put(e,16,offset,4);return new Blob([...chunks,...central,e],{type:'application/zip'})}
+function exportRows(asCsv){if(!$('htmlRights').checked)return;const selected=rows.filter(r=>r.selected);if(!selected.length)return;const headers=['nom','catégorie','statut','type','priorité','activité','secteur','adresse','ville','zone','gps','téléphone','email','site','ice','interlocuteur','fonction','téléphone interlocuteur','notes','osmid','segments','favori','solution actuelle','problème à résoudre','volume','budget','mode de paiement','décideur','date renouvellement'];const data=selected.map(r=>{let a=Array(29).fill('');a[0]=r.nom;a[1]="Prospect";a[2]="non_qualifie";a[4]=r.priorite;a[6]=r.secteur;a[20]=r.segments.join("|");a[5]=r.activite;a[7]=r.adresse;a[8]=r.ville;a[11]=r.telephone;a[14]=r.ice;a[12]=r.email;a[13]=r.site;a[15]=r.dirigeants[0]?.nom||'';a[16]=r.dirigeants[0]?.fonction||'';a[18]='Effectif : '+r.effectif+' | CA : '+r.chiffre_affaires+' | Autres téléphones : '+r.telephones.slice(1).join(', ')+' | Source locale : '+r.source+' | '+r.verification+' | '+r.potentiel+' | '+r.motif+' | Services : '+r.services;return a});const csv='\ufeff'+[headers,...data].map(r=>r.map(csvCell).join(';')).join('\r\n');const blob=asCsv?new Blob([csv],{type:'text/csv;charset=utf-8'}):zip({'prospects.csv':csv,'prospects.json':JSON.stringify(selected,null,2),'rapport.txt':'Droits de réutilisation non vérifiés par le logiciel. Coordonnées non vérifiées. Qualification indicative. CSV conforme aux colonnes de référence RC10 ; import réel à valider. Ne pas restaurer le JSON comme sauvegarde CRM.'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=asCsv?'prospects.csv':'prospects_html_validation.zip';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}
+$('htmlExport').onclick=()=>exportRows(false);$('htmlCsv').onclick=()=>exportRows(true);
+})();
+</script>
+</body>
+</html>
